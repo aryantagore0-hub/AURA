@@ -280,6 +280,7 @@
   let currentUser = JSON.parse(localStorage.getItem("aura_user") || "null");
   let voiceVerified = false;
   let lastMsgTimestamp = Date.now();
+  let registeredUsersCache = {};
 
   const registerScreen = document.getElementById("registerScreen");
   const agentScreen = document.getElementById("agentScreen");
@@ -375,6 +376,38 @@
     }
   });
 
+  async function refreshUsersList() {
+    try {
+      const res = await fetch(`${FIREBASE_URL}/users.json`);
+      const data = await res.json();
+      if (data && typeof data === "object") {
+        registeredUsersCache = data;
+      }
+    } catch (e) {}
+  }
+
+  function findTargetAiNumberFromText(lowerText) {
+    // 1. Direct number match
+    const directNum = lowerText.match(/\b(\d{1,5})\b/);
+    if (directNum) return directNum[1];
+
+    // 2. Match registered owner name or AI name from Firebase users
+    for (const num in registeredUsersCache) {
+      const u = registeredUsersCache[num];
+      if (!u) continue;
+      const owner = (u.ownerName || "").toLowerCase().trim();
+      const agent = (u.aiName || "").toLowerCase().trim();
+
+      if (owner && owner.length >= 2 && new RegExp(`\\b${owner}\\b`, "i").test(lowerText)) {
+        return String(u.aiNumber || num);
+      }
+      if (agent && agent.length >= 2 && new RegExp(`\\b${agent}\\b`, "i").test(lowerText)) {
+        return String(u.aiNumber || num);
+      }
+    }
+    return null;
+  }
+
   function launchAgentScreen() {
     registerScreen.classList.add("hidden");
     agentScreen.classList.remove("hidden");
@@ -385,7 +418,11 @@
     document.getElementById("initialGreeting").textContent = welcome;
     speakText(welcome, "normal");
 
-    setInterval(checkIncomingMessages, 3000);
+    refreshUsersList();
+    setInterval(() => {
+      checkIncomingMessages();
+      refreshUsersList();
+    }, 3000);
   }
 
   // Speech Recognition
@@ -446,7 +483,6 @@
     if (e.key === "Enter") submitTextCommand();
   });
 
-  // Safe JSON extractor
   function extractJsonSafely(text) {
     const start = text.indexOf("{");
     const end = text.lastIndexOf("}");
@@ -456,15 +492,13 @@
     return null;
   }
 
-  // Local fallback reply if API key/endpoint blocks
   function localSmartReply(userSpeech) {
     const lower = userSpeech.toLowerCase().trim();
+    const targetId = findTargetAiNumberFromText(lower);
+    const hasMessageIntent = Boolean(targetId) && /(bolo|bol|batao|bata|keh|kaho|message|msg|bhej|byy|bye|hello|hi)/i.test(lower);
 
-    // Check if user is trying to message an AI number like "102 ko bolo..."
-    const numMatch = lower.match(/\b(\d+)\b.*(bolo|bol|message|msg|bhej)/i) || lower.match(/(bolo|bol|message|msg|bhej).*\b(\d+)\b/i);
-    if (numMatch) {
-      const targetId = numMatch[1].match(/\d+/) ? numMatch[1].match(/\d+/)[0] : numMatch[2].match(/\d+/)[0];
-      const isRude = /bakwas|pagal|ghatiya|bewakoof|stupid|idiot|shut up|nalla/i.test(lower);
+    if (hasMessageIntent) {
+      const isRude = /bacha|baccha|pagal|ghatiya|bewakoof|stupid|idiot|shut up|nalla|bekar/i.test(lower);
       return {
         intent: "message",
         target_ai_number: targetId,
@@ -501,12 +535,12 @@
       target_ai_number: null,
       emotion: "normal",
       message_content: "",
-      reply_to_owner: `Maine sun liya ${currentUser.ownerName} Sir: "${userSpeech}". Abhi cloud AI brain se direct link thoda slow hai, par main aapke saath hoon!`
+      reply_to_owner: `Maine sun liya ${currentUser.ownerName} Sir: "${userSpeech}".`
     };
   }
 
-  // AI Brain
   async function handleUserCommand(userSpeech) {
+    await refreshUsersList();
     addLog(`Aap: "${userSpeech}"`, "log-user");
     statusText.textContent = `${currentUser.aiName} soch raha hai...`;
 
@@ -516,17 +550,13 @@ Tumhe robotic jawab NAHI dena hai—ek sachche dost aur loyal bodyguard ki tarah
 
 User ne abhi yeh kaha hai: "${userSpeech}"
 
-Pehle samjho ki user kya chahta hai:
-1. Kya user kisi doosre AI number (jaise "102 ko bolo", "number 105 ko message bhejo") ko koi message bhejne ko keh raha hai?
-2. Ya user tumse koi general sawal / baat / Q&A kar raha hai?
-
 Sirf aur sirf valid JSON format mein jawab do:
 {
   "intent": "message" ya "chat",
-  "target_ai_number": "sirf number agar intent message hai (jaise 102), warna null",
+  "target_ai_number": "sirf number agar intent message hai, warna null",
   "emotion": "normal" ya "angry" ya "funny",
   "message_content": "agar message bhejna hai toh asli baat jo doosre dost ko batani hai",
-  "reply_to_owner": "jo tum apne owner ${currentUser.ownerName} ko bolkar sunaoge (full feeling aur personality ke saath)"
+  "reply_to_owner": "jo tum apne owner ${currentUser.ownerName} ko bolkar sunaoge"
 }
 `;
 
