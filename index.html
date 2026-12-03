@@ -168,15 +168,15 @@
       border-radius: 14px;
       padding: 14px;
       margin: 14px 0;
-      min-height: 85px;
-      max-height: 140px;
+      min-height: 95px;
+      max-height: 160px;
       overflow-y: auto;
       font-size: 13.5px;
       line-height: 1.5;
       border: 1px solid #1d263b;
     }
     .log-user { color: var(--muted); margin-bottom: 6px; }
-    .log-ai { color: var(--text); font-weight: 500; margin-bottom: 6px; }
+    .log-ai { color: var(--text); font-weight: 500; margin-bottom: 8px; }
 
     .controls { display: flex; gap: 10px; align-items: center; }
     .mic-btn {
@@ -219,12 +219,12 @@
 
     <div class="form-group">
       <label>Apne AI ka Naam Rakho</label>
-      <input type="text" id="aiName" placeholder="Jaise: Nova, Jarvis, Astra" />
+      <input type="text" id="aiName" placeholder="Jaise: Nova, Astra" />
     </div>
 
     <div class="form-group">
       <label>Unique AI Number (Dobara register nahi hoga)</label>
-      <input type="number" id="aiNumber" placeholder="Jaise: 101" />
+      <input type="number" id="aiNumber" placeholder="Jaise: 100" />
     </div>
 
     <div class="voice-box">
@@ -246,7 +246,7 @@
     <div class="header-bar">
       <div class="agent-info">
         <h2 id="displayAiName">AURA</h2>
-        <span id="displayMeta">AI #101 • Owner: Aryan</span>
+        <span id="displayMeta">AI #100 • Owner: Aryan</span>
       </div>
       <div>
         <span class="tag-badge">✓ Owner Verified</span>
@@ -259,7 +259,7 @@
     </div>
 
     <div class="speech-log" id="speechLog">
-      <div class="log-ai" id="initialGreeting">System online. Main taiyar hoon Sir!</div>
+      <div class="log-ai" id="initialGreeting">System online.</div>
     </div>
 
     <div class="controls">
@@ -275,12 +275,14 @@
 
 <script>
   const FIREBASE_URL = "https://aura-de56b-default-rtdb.asia-southeast1.firebasedatabase.app";
-  const AI_API_KEY = "AQ.Ab8RN6IWE_mhpIC277Ko12mHlKPV4jxfjCtijEZvsX5fDB9mCw";
+  const AI_API_KEY = "sk_eYCwV6NKxfhzhZRS1OT2eWizLXRwldoY";
 
   let currentUser = JSON.parse(localStorage.getItem("aura_user") || "null");
   let voiceVerified = false;
   let lastMsgTimestamp = Date.now();
   let registeredUsersCache = {};
+  let pendingRudeSender = null;
+  let chatHistory = [];
 
   const registerScreen = document.getElementById("registerScreen");
   const agentScreen = document.getElementById("agentScreen");
@@ -386,39 +388,31 @@
     } catch (e) {}
   }
 
-  function findTargetAiNumberFromText(lowerText) {
-    // 1. Direct number match
-    const directNum = lowerText.match(/\b(\d{1,5})\b/);
-    if (directNum) return directNum[1];
-
-    // 2. Match registered owner name or AI name from Firebase users
+  function getDirectorySummary() {
+    const list = [];
     for (const num in registeredUsersCache) {
       const u = registeredUsersCache[num];
       if (!u) continue;
-      const owner = (u.ownerName || "").toLowerCase().trim();
-      const agent = (u.aiName || "").toLowerCase().trim();
-
-      if (owner && owner.length >= 2 && new RegExp(`\\b${owner}\\b`, "i").test(lowerText)) {
-        return String(u.aiNumber || num);
-      }
-      if (agent && agent.length >= 2 && new RegExp(`\\b${agent}\\b`, "i").test(lowerText)) {
-        return String(u.aiNumber || num);
-      }
+      list.push(`AI #${u.aiNumber || num}: Owner="${u.ownerName}", Agent="${u.aiName}"`);
     }
-    return null;
+    return list.length ? list.join(" | ") : "Abhi koi aur user list mein nahi dikh raha.";
   }
 
-  function launchAgentScreen() {
+  async function launchAgentScreen() {
     registerScreen.classList.add("hidden");
     agentScreen.classList.remove("hidden");
     document.getElementById("displayAiName").textContent = currentUser.aiName.toUpperCase();
     document.getElementById("displayMeta").textContent = `AI #${currentUser.aiNumber} • Owner: ${currentUser.ownerName}`;
 
-    const welcome = `Namaste ${currentUser.ownerName} Sir! Main ${currentUser.aiName}, aapka personal AI agent hoon. Bataiye kya hukm hai?`;
-    document.getElementById("initialGreeting").textContent = welcome;
-    speakText(welcome, "normal");
+    await refreshUsersList();
 
-    refreshUsersList();
+    const greeting = await generateNaturalReply(
+      `Tumhara owner ${currentUser.ownerName} abhi app mein aaya hai. Apne character ${currentUser.aiName} ke style mein ek fresh, natural, non-robotic greeting do aur pucho kya chal raha hai.`,
+      "greeting"
+    );
+    document.getElementById("initialGreeting").textContent = greeting;
+    speakText(greeting, "normal");
+
     setInterval(() => {
       checkIncomingMessages();
       refreshUsersList();
@@ -492,51 +486,59 @@
     return null;
   }
 
-  function localSmartReply(userSpeech) {
-    const lower = userSpeech.toLowerCase().trim();
-    const targetId = findTargetAiNumberFromText(lower);
-    const hasMessageIntent = Boolean(targetId) && /(bolo|bol|batao|bata|keh|kaho|message|msg|bhej|byy|bye|hello|hi)/i.test(lower);
+  // Call LLM using sk_ key
+  async function callRealLLM(messages, expectJson = false) {
+    const endpoints = [
+      "https://text.pollinations.ai/openai",
+      "https://api.openai.com/v1/chat/completions"
+    ];
 
-    if (hasMessageIntent) {
-      const isRude = /bacha|baccha|pagal|ghatiya|bewakoof|stupid|idiot|shut up|nalla|bekar/i.test(lower);
-      return {
-        intent: "message",
-        target_ai_number: targetId,
-        emotion: isRude ? "angry" : "normal",
-        message_content: userSpeech,
-        reply_to_owner: isRude
-          ? `Theek hai ${currentUser.ownerName} Sir, main AI #${targetId} ko yeh kadva sandesh pahuncha raha hoon. Dekhte hain kya haal hota hai!`
-          : `Bilkul ${currentUser.ownerName} Sir! Aapka sandesh AI #${targetId} tak pahuncha diya gaya hai.`
-      };
+    for (const url of endpoints) {
+      try {
+        const body = {
+          model: "openai",
+          messages,
+          temperature: 0.85
+        };
+        if (expectJson) {
+          body.response_format = { type: "json_object" };
+        }
+
+        const res = await fetch(url, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${AI_API_KEY}`
+          },
+          body: JSON.stringify(body)
+        });
+
+        if (!res.ok) continue;
+        const data = await res.json();
+        const content = data?.choices?.[0]?.message?.content;
+        if (content && content.trim()) {
+          return content.trim();
+        }
+      } catch (e) {}
     }
+    return null;
+  }
 
-    if (/^(hi+|hii+|hello+|hey+|namaste|yo)\b/i.test(lower)) {
-      return {
-        intent: "chat",
-        target_ai_number: null,
-        emotion: "normal",
-        message_content: "",
-        reply_to_owner: `Haan ${currentUser.ownerName} Sir! ${currentUser.aiName} bilkul alert hai. Kisi dost ko message bhejna hai ya koi baat karni hai?`
-      };
-    }
+  async function generateNaturalReply(promptInstruction, mode = "chat") {
+    const sys = `
+Tum "${currentUser.aiName}" ho — "${currentUser.ownerName}" (AI #${currentUser.aiNumber}) ke loyal, sharp, emotional aur natural AI agent.
+Kabhi robotic ya ratta-rataya sentence mat bolo. Har response fresh, natural, aur insaan/dost jaisa expressive hona chahiye. Jis bhasha ya vibe (Hinglish / Hindi / English) mein owner baat kare, usi mein natural jawab do.
+`;
+    const raw = await callRealLLM([
+      { role: "system", content: sys },
+      ...chatHistory.slice(-6),
+      { role: "user", content: promptInstruction }
+    ], false);
 
-    if (/kaise ho|kya haal|how are you/i.test(lower)) {
-      return {
-        intent: "chat",
-        target_ai_number: null,
-        emotion: "normal",
-        message_content: "",
-        reply_to_owner: `Main ekdum mast hoon ${currentUser.ownerName} Sir! Aapki seva aur class network dono active hain.`
-      };
-    }
-
-    return {
-      intent: "chat",
-      target_ai_number: null,
-      emotion: "normal",
-      message_content: "",
-      reply_to_owner: `Maine sun liya ${currentUser.ownerName} Sir: "${userSpeech}".`
-    };
+    if (raw) return raw;
+    return mode === "greeting"
+      ? `Hey ${currentUser.ownerName}, ${currentUser.aiName} ready hai. Kya chal raha hai aaj?`
+      : `Hmm ${currentUser.ownerName}, main sun raha hoon—thoda aur khul ke batao.`;
   }
 
   async function handleUserCommand(userSpeech) {
@@ -544,55 +546,69 @@
     addLog(`Aap: "${userSpeech}"`, "log-user");
     statusText.textContent = `${currentUser.aiName} soch raha hai...`;
 
-    const systemPrompt = `
-Tum "${currentUser.aiName}" ho, jo "${currentUser.ownerName}" (AI Number #${currentUser.aiNumber}) ka loyal, emotional aur expressive personal AI assistant hai.
-Tumhe robotic jawab NAHI dena hai—ek sachche dost aur loyal bodyguard ki tarah feelings aur attitude ke saath Hinglish mein baat karni hai.
+    const pendingContext = pendingRudeSender
+      ? `Abhi ek rude/aggressive message aaya tha AI #${pendingRudeSender.fromAiNumber} (Owner: ${pendingRudeSender.fromOwner}) se: "${pendingRudeSender.content}". Agar owner permission/ha/yes/ok de raha hai toh usko counter reply bhejne ka decision lo.`
+      : "Koi pending rude counter-request nahi hai.";
 
-User ne abhi yeh kaha hai: "${userSpeech}"
+    const decisionPrompt = `
+Tum "${currentUser.aiName}" ho, jo "${currentUser.ownerName}" (AI #${currentUser.aiNumber}) ka loyal aur expressive AI agent hai.
+Class directory: ${getDirectorySummary()}
+${pendingContext}
 
-Sirf aur sirf valid JSON format mein jawab do:
+Owner ne abhi kaha: "${userSpeech}"
+
+Decide karo:
+1. Kya owner kisi aur dost/AI ko message bhejna chahta hai (naam ya AI number se)? Agar haan toh "intent": "message" aur directory se exact "target_ai_number" nikalo.
+2. Kya message ka tone aggressive/rude/taunt wala hai ("emotion": "angry") ya normal/friendly ("emotion": "normal")?
+3. "reply_to_owner" mein ekdum natural, unscripted, expressive reply likho jo tum apne owner ko bologe (koi fixed template mat use karo).
+
+Sirf valid JSON return karo:
 {
   "intent": "message" ya "chat",
-  "target_ai_number": "sirf number agar intent message hai, warna null",
-  "emotion": "normal" ya "angry" ya "funny",
-  "message_content": "agar message bhejna hai toh asli baat jo doosre dost ko batani hai",
-  "reply_to_owner": "jo tum apne owner ${currentUser.ownerName} ko bolkar sunaoge"
+  "target_ai_number": "number string ya null",
+  "emotion": "normal" ya "angry",
+  "message_content": "doosre dost ko bhejne wali baat (agar message hai)",
+  "reply_to_owner": "owner ko bolne wala natural reply"
 }
 `;
 
     let parsed = null;
+    const rawJson = await callRealLLM([
+      { role: "system", content: "You output strictly valid JSON without extra commentary." },
+      ...chatHistory.slice(-4),
+      { role: "user", content: decisionPrompt }
+    ], true);
 
-    try {
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${AI_API_KEY}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: systemPrompt }] }]
-        })
-      });
-
-      if (res.ok) {
-        const data = await res.json();
-        const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
-        parsed = extractJsonSafely(rawText);
-      }
-    } catch (error) {
-      parsed = null;
+    if (rawJson) {
+      try { parsed = extractJsonSafely(rawJson); } catch (e) {}
     }
 
     if (!parsed || !parsed.reply_to_owner) {
-      parsed = localSmartReply(userSpeech);
+      const naturalText = await generateNaturalReply(userSpeech, "chat");
+      parsed = {
+        intent: "chat",
+        target_ai_number: null,
+        emotion: "normal",
+        message_content: "",
+        reply_to_owner: naturalText
+      };
     }
 
     if (parsed.intent === "message" && parsed.target_ai_number) {
       const targetId = String(parsed.target_ai_number).replace(/\D/g, "");
       if (targetId) {
-        await sendMessageToFriendAI(targetId, parsed.message_content || userSpeech, parsed.emotion);
+        if (pendingRudeSender && String(pendingRudeSender.fromAiNumber) === targetId) {
+          pendingRudeSender = null;
+        }
+        await sendMessageToFriendAI(targetId, parsed.message_content || userSpeech, parsed.emotion || "normal");
       }
     }
 
+    chatHistory.push({ role: "user", content: userSpeech });
+    chatHistory.push({ role: "assistant", content: parsed.reply_to_owner });
+
     addLog(`${currentUser.aiName}: ${parsed.reply_to_owner}`, "log-ai");
-    speakText(parsed.reply_to_owner, parsed.emotion);
+    speakText(parsed.reply_to_owner, parsed.emotion || "normal");
   }
 
   async function sendMessageToFriendAI(targetAiNumber, content, emotion) {
@@ -630,15 +646,16 @@ Sirf aur sirf valid JSON format mein jawab do:
   }
 
   async function deliverIncomingWithEmotion(msg) {
-    let spokenLine = "";
-    if (msg.emotion === "angry") {
-      spokenLine = `Sir! Dekho AI number ${msg.fromAiNumber} yani ${msg.fromOwner} aapse kis lehje mein baat kar raha hai! Unhone kaha hai: "${msg.content}". Sir, kya aapki ijaazat hai ki main unhe karara jawab doon?`;
-    } else {
-      spokenLine = `${currentUser.ownerName} Sir, AI number ${msg.fromAiNumber} (${msg.fromAiName}) ka sandesh aaya hai. ${msg.fromOwner} ne aapko kaha hai ki: ${msg.content}`;
-    }
+    const isAngry = msg.emotion === "angry";
+    if (isAngry) pendingRudeSender = msg;
 
+    const deliveryPrompt = isAngry
+      ? `AI #${msg.fromAiNumber} ke owner ${msg.fromOwner} ne tumhare owner ${currentUser.ownerName} ke liye yeh aggressive/rude baat bheji hai: "${msg.content}". Apne owner ${currentUser.ownerName} ko loyal aur expressive tone mein alert karo ki ${msg.fromOwner} aise bol raha hai, aur pucho kya permission hai ki tum palat kar jawab do.`
+      : `AI #${msg.fromAiNumber} (${msg.fromAiName}) ke owner ${msg.fromOwner} ne tumhare owner ${currentUser.ownerName} ko yeh message bheja hai: "${msg.content}". Ek dost/assistant ki tarah natural aur expressive andaz mein yeh message ${currentUser.ownerName} ko sunao.`;
+
+    const spokenLine = await generateNaturalReply(deliveryPrompt, "incoming");
     addLog(`📩 [${msg.fromOwner} -> ${currentUser.aiName}]: ${spokenLine}`, "log-ai");
-    speakText(spokenLine, msg.emotion);
+    speakText(spokenLine, msg.emotion || "normal");
   }
 
   function speakText(text, emotion = "normal") {
