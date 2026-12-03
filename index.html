@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AURA � Personal Voice AI Network</title>
+  <title>AURA — Personal Voice AI Network</title>
   <style>
     :root {
       --bg: #07090e;
@@ -50,7 +50,6 @@
     }
     .brand p { font-size: 12px; color: var(--muted); margin-top: 4px; }
 
-    /* Form Styles */
     .form-group { margin-bottom: 16px; }
     label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
     input[type="text"], input[type="number"] {
@@ -111,7 +110,6 @@
       border: 1px solid rgba(0, 240, 255, 0.3);
     }
 
-    /* Main Agent Screen */
     .hidden { display: none !important; }
     .header-bar {
       display: flex;
@@ -124,7 +122,6 @@
     .agent-info h2 { font-size: 18px; color: var(--text); }
     .agent-info span { font-size: 12px; color: var(--accent); }
 
-    /* Glowing Orb */
     .orb-stage {
       height: 210px;
       display: flex;
@@ -179,7 +176,7 @@
       border: 1px solid #1d263b;
     }
     .log-user { color: var(--muted); margin-bottom: 6px; }
-    .log-ai { color: var(--text); font-weight: 500; }
+    .log-ai { color: var(--text); font-weight: 500; margin-bottom: 6px; }
 
     .controls { display: flex; gap: 10px; align-items: center; }
     .mic-btn {
@@ -222,7 +219,7 @@
 
     <div class="form-group">
       <label>Apne AI ka Naam Rakho</label>
-      <input type="text" id="aiName" placeholder="Jaise: Jarvis, Astra, Nova" />
+      <input type="text" id="aiName" placeholder="Jaise: Nova, Jarvis, Astra" />
     </div>
 
     <div class="form-group">
@@ -233,7 +230,7 @@
     <div class="voice-box">
       <div style="font-size: 13px; color: #cbd5e1;">Owner Voice Tag Verification</div>
       <div style="font-size: 11px; color: #64748b; margin-top: 3px;">Mic dabakar 3 sec apni awaaz record karein ya audio chunein</div>
-      <button type="button" class="btn btn-record" id="recordVoiceBtn">??? Record Owner Voice (3s)</button>
+      <button type="button" class="btn btn-record" id="recordVoiceBtn">🎙️ Record Owner Voice (3s)</button>
       <div style="margin-top: 8px;">
         <input type="file" id="voiceFile" accept="audio/*" style="font-size: 11px; color: #8a99ad;" />
       </div>
@@ -249,16 +246,16 @@
     <div class="header-bar">
       <div class="agent-info">
         <h2 id="displayAiName">AURA</h2>
-        <span id="displayMeta">AI #101 � Owner: Aryan</span>
+        <span id="displayMeta">AI #101 • Owner: Aryan</span>
       </div>
       <div>
-        <span class="tag-badge">? Owner Verified</span>
+        <span class="tag-badge">✓ Owner Verified</span>
       </div>
     </div>
 
     <div class="orb-stage">
       <div class="orb" id="aiOrb" title="Tap to Speak"></div>
-      <div class="status-text" id="statusText">Mic dabao aur apne AI se baat karo...</div>
+      <div class="status-text" id="statusText">Mic dabao ya niche text likho...</div>
     </div>
 
     <div class="speech-log" id="speechLog">
@@ -266,10 +263,9 @@
     </div>
 
     <div class="controls">
-      <button class="mic-btn" id="talkBtn">??? Tap & Speak</button>
+      <button class="mic-btn" id="talkBtn">🎙️ Tap & Speak</button>
     </div>
 
-    <!-- Silent environment backup -->
     <div class="fallback-input">
       <input type="text" id="textCmd" placeholder="Ya yahan likh kar command dein..." />
       <button class="btn btn-primary" id="sendTextBtn">Send</button>
@@ -278,7 +274,6 @@
 </div>
 
 <script>
-  // === CONFIGURATION ===
   const FIREBASE_URL = "https://aura-de56b-default-rtdb.asia-southeast1.firebasedatabase.app";
   const AI_API_KEY = "AQ.Ab8RN6IWE_mhpIC277Ko12mHlKPV4jxfjCtijEZvsX5fDB9mCw";
 
@@ -286,20 +281,19 @@
   let voiceVerified = false;
   let lastMsgTimestamp = Date.now();
 
-  // DOM Elements
   const registerScreen = document.getElementById("registerScreen");
   const agentScreen = document.getElementById("agentScreen");
   const regError = document.getElementById("regError");
   const aiOrb = document.getElementById("aiOrb");
   const statusText = document.getElementById("statusText");
   const speechLog = document.getElementById("speechLog");
+  const textCmdInput = document.getElementById("textCmd");
 
-  // === INITIALIZE APP ===
   if (currentUser) {
     launchAgentScreen();
   }
 
-  // === VOICE RECORDING FOR OWNER TAG ===
+  // Voice Recording
   const recordVoiceBtn = document.getElementById("recordVoiceBtn");
   const voiceStatus = document.getElementById("voiceStatus");
   const voiceFile = document.getElementById("voiceFile");
@@ -307,7 +301,7 @@
   voiceFile.addEventListener("change", () => {
     if (voiceFile.files.length > 0) {
       voiceVerified = true;
-      voiceStatus.textContent = "? Audio file attached � Owner Tag Ready!";
+      voiceStatus.textContent = "✓ Audio file attached — Owner Tag Ready!";
     }
   });
 
@@ -316,23 +310,23 @@
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const mediaRecorder = new MediaRecorder(stream);
       recordVoiceBtn.classList.add("recording");
-      recordVoiceBtn.textContent = "?? Sun raha hoon... Boliye!";
+      recordVoiceBtn.textContent = "🔴 Sun raha hoon... Boliye!";
       mediaRecorder.start();
 
       setTimeout(() => {
         mediaRecorder.stop();
         stream.getTracks().forEach(t => t.stop());
         recordVoiceBtn.classList.remove("recording");
-        recordVoiceBtn.textContent = "? Voice Recorded";
+        recordVoiceBtn.textContent = "✓ Voice Recorded";
         voiceVerified = true;
-        voiceStatus.textContent = "? Owner Voice Print Locked!";
+        voiceStatus.textContent = "✓ Owner Voice Print Locked!";
       }, 3000);
     } catch (e) {
-      voiceStatus.textContent = "?? Mic access nahi mila, audio file upload kar sakte hain.";
+      voiceStatus.textContent = "⚠️ Mic access nahi mila, audio file upload kar sakte hain.";
     }
   });
 
-  // === REGISTRATION WITH UNIQUE ID CHECK ===
+  // Registration
   document.getElementById("registerBtn").addEventListener("click", async () => {
     const ownerName = document.getElementById("ownerName").value.trim();
     const aiName = document.getElementById("aiName").value.trim();
@@ -350,16 +344,14 @@
     regError.textContent = "AI Number check ho raha hai...";
 
     try {
-      // Check if AI Number already exists in Firebase
       const checkRes = await fetch(`${FIREBASE_URL}/users/${aiNumber}.json`);
       const existingData = await checkRes.json();
 
       if (existingData !== null) {
-        regError.textContent = `? AI Number #${aiNumber} pehle se registered hai! Koi aur number chunein.`;
+        regError.textContent = `❌ AI Number #${aiNumber} pehle se registered hai! Koi aur number chunein.`;
         return;
       }
 
-      // Save new AI profile
       const userData = {
         ownerName,
         aiName,
@@ -383,22 +375,20 @@
     }
   });
 
-  // === LAUNCH AGENT DASHBOARD ===
   function launchAgentScreen() {
     registerScreen.classList.add("hidden");
     agentScreen.classList.remove("hidden");
     document.getElementById("displayAiName").textContent = currentUser.aiName.toUpperCase();
-    document.getElementById("displayMeta").textContent = `AI #${currentUser.aiNumber} � Owner: ${currentUser.ownerName}`;
+    document.getElementById("displayMeta").textContent = `AI #${currentUser.aiNumber} • Owner: ${currentUser.ownerName}`;
 
     const welcome = `Namaste ${currentUser.ownerName} Sir! Main ${currentUser.aiName}, aapka personal AI agent hoon. Bataiye kya hukm hai?`;
     document.getElementById("initialGreeting").textContent = welcome;
     speakText(welcome, "normal");
 
-    // Start listening for incoming messages from friends' AIs
     setInterval(checkIncomingMessages, 3000);
   }
 
-  // === SPEECH RECOGNITION (VOICE INPUT) ===
+  // Speech Recognition
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   let recognition = null;
 
@@ -419,7 +409,7 @@
 
     recognition.onerror = () => {
       aiOrb.className = "orb";
-      statusText.textContent = "Awaaz clear nahi aayi, dobara try karein.";
+      statusText.textContent = "Mic nahi mila ya awaaz clear nahi aayi, text box use karein.";
     };
 
     recognition.onend = () => {
@@ -428,30 +418,101 @@
   }
 
   document.getElementById("talkBtn").addEventListener("click", () => {
-    if (recognition) recognition.start();
-    else alert("Aapke browser mein voice mic support nahi hai, niche text box use karein.");
-  });
-
-  aiOrb.addEventListener("click", () => {
-    if (recognition) recognition.start();
-  });
-
-  document.getElementById("sendTextBtn").addEventListener("click", () => {
-    const val = document.getElementById("textCmd").value.trim();
-    if (val) {
-      document.getElementById("textCmd").value = "";
-      handleUserCommand(val);
+    if (recognition) {
+      try { recognition.start(); }
+      catch (e) { textCmdInput.focus(); }
+    } else {
+      textCmdInput.focus();
     }
   });
 
-  // === AI BRAIN: DECIDE CHAT VS FRIEND MESSAGE + EMOTION ===
+  aiOrb.addEventListener("click", () => {
+    if (recognition) {
+      try { recognition.start(); }
+      catch (e) { textCmdInput.focus(); }
+    }
+  });
+
+  function submitTextCommand() {
+    const val = textCmdInput.value.trim();
+    if (val) {
+      textCmdInput.value = "";
+      handleUserCommand(val);
+    }
+  }
+
+  document.getElementById("sendTextBtn").addEventListener("click", submitTextCommand);
+  textCmdInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") submitTextCommand();
+  });
+
+  // Safe JSON extractor
+  function extractJsonSafely(text) {
+    const start = text.indexOf("{");
+    const end = text.lastIndexOf("}");
+    if (start !== -1 && end !== -1 && end > start) {
+      return JSON.parse(text.slice(start, end + 1));
+    }
+    return null;
+  }
+
+  // Local fallback reply if API key/endpoint blocks
+  function localSmartReply(userSpeech) {
+    const lower = userSpeech.toLowerCase().trim();
+
+    // Check if user is trying to message an AI number like "102 ko bolo..."
+    const numMatch = lower.match(/\b(\d+)\b.*(bolo|bol|message|msg|bhej)/i) || lower.match(/(bolo|bol|message|msg|bhej).*\b(\d+)\b/i);
+    if (numMatch) {
+      const targetId = numMatch[1].match(/\d+/) ? numMatch[1].match(/\d+/)[0] : numMatch[2].match(/\d+/)[0];
+      const isRude = /bakwas|pagal|ghatiya|bewakoof|stupid|idiot|shut up|nalla/i.test(lower);
+      return {
+        intent: "message",
+        target_ai_number: targetId,
+        emotion: isRude ? "angry" : "normal",
+        message_content: userSpeech,
+        reply_to_owner: isRude
+          ? `Theek hai ${currentUser.ownerName} Sir, main AI #${targetId} ko yeh kadva sandesh pahuncha raha hoon. Dekhte hain kya haal hota hai!`
+          : `Bilkul ${currentUser.ownerName} Sir! Aapka sandesh AI #${targetId} tak pahuncha diya gaya hai.`
+      };
+    }
+
+    if (/^(hi+|hii+|hello+|hey+|namaste|yo)\b/i.test(lower)) {
+      return {
+        intent: "chat",
+        target_ai_number: null,
+        emotion: "normal",
+        message_content: "",
+        reply_to_owner: `Haan ${currentUser.ownerName} Sir! ${currentUser.aiName} bilkul alert hai. Kisi dost ko message bhejna hai ya koi baat karni hai?`
+      };
+    }
+
+    if (/kaise ho|kya haal|how are you/i.test(lower)) {
+      return {
+        intent: "chat",
+        target_ai_number: null,
+        emotion: "normal",
+        message_content: "",
+        reply_to_owner: `Main ekdum mast hoon ${currentUser.ownerName} Sir! Aapki seva aur class network dono active hain.`
+      };
+    }
+
+    return {
+      intent: "chat",
+      target_ai_number: null,
+      emotion: "normal",
+      message_content: "",
+      reply_to_owner: `Maine sun liya ${currentUser.ownerName} Sir: "${userSpeech}". Abhi cloud AI brain se direct link thoda slow hai, par main aapke saath hoon!`
+    };
+  }
+
+  // AI Brain
   async function handleUserCommand(userSpeech) {
     addLog(`Aap: "${userSpeech}"`, "log-user");
     statusText.textContent = `${currentUser.aiName} soch raha hai...`;
 
     const systemPrompt = `
 Tum "${currentUser.aiName}" ho, jo "${currentUser.ownerName}" (AI Number #${currentUser.aiNumber}) ka loyal, emotional aur expressive personal AI assistant hai.
-Tumhe robotic jawab NAHI dena hai�ek sachche dost aur loyal bodyguard ki tarah feelings aur attitude ke saath Hinglish mein baat karni hai.
+Tumhe robotic jawab NAHI dena hai—ek sachche dost aur loyal bodyguard ki tarah feelings aur attitude ke saath Hinglish mein baat karni hai.
 
 User ne abhi yeh kaha hai: "${userSpeech}"
 
@@ -459,7 +520,7 @@ Pehle samjho ki user kya chahta hai:
 1. Kya user kisi doosre AI number (jaise "102 ko bolo", "number 105 ko message bhejo") ko koi message bhejne ko keh raha hai?
 2. Ya user tumse koi general sawal / baat / Q&A kar raha hai?
 
-Sirf aur sirf valid JSON format mein jawab do (bina kisi markdown backticks ke):
+Sirf aur sirf valid JSON format mein jawab do:
 {
   "intent": "message" ya "chat",
   "target_ai_number": "sirf number agar intent message hai (jaise 102), warna null",
@@ -468,6 +529,8 @@ Sirf aur sirf valid JSON format mein jawab do (bina kisi markdown backticks ke):
   "reply_to_owner": "jo tum apne owner ${currentUser.ownerName} ko bolkar sunaoge (full feeling aur personality ke saath)"
 }
 `;
+
+    let parsed = null;
 
     try {
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${AI_API_KEY}`, {
@@ -478,28 +541,30 @@ Sirf aur sirf valid JSON format mein jawab do (bina kisi markdown backticks ke):
         })
       });
 
-      const data = await res.json();
-      let rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
-      rawText = rawText.replace(/```json|```/g, "").trim();
-      const parsed = JSON.parse(rawText);
-
-      // If user wants to send message to another friend's AI
-      if (parsed.intent === "message" && parsed.target_ai_number) {
-        const targetId = String(parsed.target_ai_number).replace(/\D/g, "");
-        await sendMessageToFriendAI(targetId, parsed.message_content, parsed.emotion);
+      if (res.ok) {
+        const data = await res.json();
+        const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        parsed = extractJsonSafely(rawText);
       }
-
-      addLog(`${currentUser.aiName}: ${parsed.reply_to_owner}`, "log-ai");
-      speakText(parsed.reply_to_owner, parsed.emotion);
-
     } catch (error) {
-      const fallback = `Sir, network mein thodi rukawat hai, ek baar phir se boliye.`;
-      addLog(`${currentUser.aiName}: ${fallback}`, "log-ai");
-      speakText(fallback, "normal");
+      parsed = null;
     }
+
+    if (!parsed || !parsed.reply_to_owner) {
+      parsed = localSmartReply(userSpeech);
+    }
+
+    if (parsed.intent === "message" && parsed.target_ai_number) {
+      const targetId = String(parsed.target_ai_number).replace(/\D/g, "");
+      if (targetId) {
+        await sendMessageToFriendAI(targetId, parsed.message_content || userSpeech, parsed.emotion);
+      }
+    }
+
+    addLog(`${currentUser.aiName}: ${parsed.reply_to_owner}`, "log-ai");
+    speakText(parsed.reply_to_owner, parsed.emotion);
   }
 
-  // === SEND MESSAGE TO FRIEND'S AI VIA FIREBASE ===
   async function sendMessageToFriendAI(targetAiNumber, content, emotion) {
     const payload = {
       fromAiNumber: currentUser.aiNumber,
@@ -517,7 +582,6 @@ Sirf aur sirf valid JSON format mein jawab do (bina kisi markdown backticks ke):
     });
   }
 
-  // === RECEIVE & EXPRESS MESSAGE FROM FRIEND'S AI ===
   async function checkIncomingMessages() {
     try {
       const res = await fetch(`${FIREBASE_URL}/messages/${currentUser.aiNumber}.json`);
@@ -529,7 +593,6 @@ Sirf aur sirf valid JSON format mein jawab do (bina kisi markdown backticks ke):
         if (msg.timestamp > lastMsgTimestamp) {
           lastMsgTimestamp = msg.timestamp;
           await deliverIncomingWithEmotion(msg);
-          // Delete after reading so it doesn't repeat
           await fetch(`${FIREBASE_URL}/messages/${currentUser.aiNumber}/${key}.json`, { method: "DELETE" });
         }
       }
@@ -544,11 +607,10 @@ Sirf aur sirf valid JSON format mein jawab do (bina kisi markdown backticks ke):
       spokenLine = `${currentUser.ownerName} Sir, AI number ${msg.fromAiNumber} (${msg.fromAiName}) ka sandesh aaya hai. ${msg.fromOwner} ne aapko kaha hai ki: ${msg.content}`;
     }
 
-    addLog(`?? [${msg.fromOwner} -> ${currentUser.aiName}]: ${spokenLine}`, "log-ai");
+    addLog(`📩 [${msg.fromOwner} -> ${currentUser.aiName}]: ${spokenLine}`, "log-ai");
     speakText(spokenLine, msg.emotion);
   }
 
-  // === TEXT TO SPEECH WITH EMOTION TONE ===
   function speakText(text, emotion = "normal") {
     if (!("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
@@ -570,7 +632,7 @@ Sirf aur sirf valid JSON format mein jawab do (bina kisi markdown backticks ke):
 
     utterance.onend = () => {
       aiOrb.className = "orb";
-      statusText.textContent = "Mic dabao aur baat karo...";
+      statusText.textContent = "Mic dabao ya text likho...";
     };
 
     window.speechSynthesis.speak(utterance);
