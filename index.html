@@ -28,11 +28,11 @@
 
     .container {
       width: 100%;
-      max-width: 440px;
+      max-width: 450px;
       background: var(--card);
       border: 1px solid rgba(0, 240, 255, 0.18);
       border-radius: 24px;
-      padding: 28px 24px;
+      padding: 26px 22px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
       position: relative;
       overflow: hidden;
@@ -40,7 +40,7 @@
 
     .brand {
       text-align: center;
-      margin-bottom: 22px;
+      margin-bottom: 18px;
     }
     .brand h1 {
       font-size: 28px;
@@ -50,16 +50,41 @@
     }
     .brand p { font-size: 12px; color: var(--muted); margin-top: 4px; }
 
-    .form-group { margin-bottom: 16px; }
-    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
-    input[type="text"], input[type="number"] {
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #0a0d14;
+      padding: 5px;
+      border-radius: 14px;
+      margin-bottom: 18px;
+      border: 1px solid #1e283d;
+    }
+    .tab-btn {
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .tab-btn.active {
+      background: rgba(0, 240, 255, 0.16);
+      color: var(--accent);
+    }
+
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 5px; }
+    input[type="text"], input[type="number"], input[type="password"] {
       width: 100%;
-      padding: 12px 14px;
+      padding: 11px 13px;
       background: #0a0d14;
       border: 1px solid #232d42;
       border-radius: 12px;
       color: var(--text);
-      font-size: 15px;
+      font-size: 14.5px;
       outline: none;
       transition: 0.2s;
     }
@@ -69,16 +94,16 @@
       background: #0a0d14;
       border: 1px dashed #2d3b55;
       border-radius: 14px;
-      padding: 14px;
+      padding: 12px;
       text-align: center;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
     .btn {
       width: 100%;
-      padding: 14px;
+      padding: 13px;
       border: none;
       border-radius: 14px;
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 600;
       cursor: pointer;
       transition: 0.25s;
@@ -88,18 +113,29 @@
       color: #030712;
       box-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
     }
-    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 0 28px rgba(0, 240, 255, 0.5); }
+    .btn-primary:hover { transform: translateY(-1px); }
+    .btn-secondary {
+      background: #182032;
+      color: var(--text);
+      border: 1px solid #2b3854;
+    }
+    .btn-danger {
+      background: rgba(255, 59, 92, 0.15);
+      color: #ff6b84;
+      border: 1px solid rgba(255, 59, 92, 0.45);
+    }
     .btn-record {
       background: #1a2234;
       color: var(--accent);
       border: 1px solid var(--accent);
-      padding: 10px;
-      font-size: 13px;
+      padding: 9px;
+      font-size: 12.5px;
       margin-top: 8px;
     }
     .btn-record.recording { background: var(--danger); color: white; border-color: var(--danger); animation: pulse 1s infinite; }
 
-    .error-msg { color: var(--danger); font-size: 13px; margin-top: 8px; text-align: center; min-height: 18px; }
+    .error-msg { color: var(--danger); font-size: 12.5px; margin-top: 8px; text-align: center; min-height: 18px; }
+    .ok-msg { color: #34d399; font-size: 12.5px; margin-top: 8px; text-align: center; min-height: 18px; }
     .tag-badge {
       display: inline-block;
       background: rgba(0, 240, 255, 0.12);
@@ -116,14 +152,26 @@
       justify-content: space-between;
       align-items: center;
       border-bottom: 1px solid #1e2638;
-      padding-bottom: 14px;
-      margin-bottom: 20px;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      gap: 8px;
     }
     .agent-info h2 { font-size: 18px; color: var(--text); }
     .agent-info span { font-size: 12px; color: var(--accent); }
+    .header-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+    .mini-btn {
+      padding: 6px 10px;
+      font-size: 11.5px;
+      border-radius: 10px;
+      border: 1px solid #2b3854;
+      background: #151d2e;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .mini-btn:hover { border-color: var(--accent); color: var(--accent); }
 
     .orb-stage {
-      height: 210px;
+      height: 190px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -131,8 +179,8 @@
       position: relative;
     }
     .orb {
-      width: 120px;
-      height: 120px;
+      width: 112px;
+      height: 112px;
       border-radius: 50%;
       background: radial-gradient(circle at 35% 35%, #ffffff, var(--accent), #0044ff);
       box-shadow: 0 0 40px var(--accent-glow), inset 0 0 20px #ffffff;
@@ -156,8 +204,8 @@
     }
 
     .status-text {
-      margin-top: 22px;
-      font-size: 14px;
+      margin-top: 18px;
+      font-size: 13.5px;
       color: var(--muted);
       text-align: center;
       min-height: 20px;
@@ -166,12 +214,12 @@
     .speech-log {
       background: #0a0d14;
       border-radius: 14px;
-      padding: 14px;
-      margin: 14px 0;
-      min-height: 95px;
-      max-height: 160px;
+      padding: 13px;
+      margin: 12px 0;
+      min-height: 90px;
+      max-height: 150px;
       overflow-y: auto;
-      font-size: 13.5px;
+      font-size: 13px;
       line-height: 1.5;
       border: 1px solid #1d263b;
     }
@@ -183,8 +231,8 @@
       flex: 1;
       background: linear-gradient(135deg, #00f0ff, #0066ff);
       color: #040812;
-      font-size: 16px;
-      padding: 15px;
+      font-size: 15.5px;
+      padding: 14px;
       border-radius: 16px;
       border: none;
       font-weight: 700;
@@ -193,10 +241,29 @@
     .fallback-input {
       display: flex;
       gap: 8px;
-      margin-top: 12px;
+      margin-top: 10px;
     }
     .fallback-input input { padding: 10px; font-size: 13px; }
     .fallback-input button { width: auto; padding: 10px 16px; font-size: 13px; }
+
+    .profile-panel {
+      background: #0b0f19;
+      border: 1px solid #23304a;
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .profile-panel h3 {
+      font-size: 16px;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+    .row-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
 
     @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.6; } 100% { opacity: 1; } }
     @keyframes orbBeat { from { transform: scale(1.05); } to { transform: scale(1.22); } }
@@ -205,40 +272,69 @@
 <body>
 
 <div class="container">
-  <!-- SCREEN 1: REGISTRATION -->
-  <div id="registerScreen">
+  <!-- SCREEN 1: AUTH (LOGIN / SIGN UP) -->
+  <div id="authScreen">
     <div class="brand">
       <h1>AURA</h1>
       <p>Personal Voice AI & Class Network</p>
     </div>
 
-    <div class="form-group">
-      <label>Tumhara Naam (Owner Name)</label>
-      <input type="text" id="ownerName" placeholder="Jaise: Aryan" />
+    <div class="auth-tabs">
+      <button type="button" class="tab-btn active" id="tabSignup">Sign Up</button>
+      <button type="button" class="tab-btn" id="tabLogin">Login</button>
     </div>
 
-    <div class="form-group">
-      <label>Apne AI ka Naam Rakho</label>
-      <input type="text" id="aiName" placeholder="Jaise: Nova, Astra" />
-    </div>
-
-    <div class="form-group">
-      <label>Unique AI Number (Dobara register nahi hoga)</label>
-      <input type="number" id="aiNumber" placeholder="Jaise: 100" />
-    </div>
-
-    <div class="voice-box">
-      <div style="font-size: 13px; color: #cbd5e1;">Owner Voice Tag Verification</div>
-      <div style="font-size: 11px; color: #64748b; margin-top: 3px;">Mic dabakar 3 sec apni awaaz record karein ya audio chunein</div>
-      <button type="button" class="btn btn-record" id="recordVoiceBtn">🎙️ Record Owner Voice (3s)</button>
-      <div style="margin-top: 8px;">
-        <input type="file" id="voiceFile" accept="audio/*" style="font-size: 11px; color: #8a99ad;" />
+    <!-- SIGN UP FORM -->
+    <div id="signupForm">
+      <div class="form-group">
+        <label>Tumhara Naam (Owner Name)</label>
+        <input type="text" id="regOwnerName" placeholder="Jaise: Aryan" />
       </div>
-      <div id="voiceStatus" style="font-size: 12px; color: #00f0ff; margin-top: 6px;"></div>
+
+      <div class="form-group">
+        <label>Apne AI ka Naam Rakho</label>
+        <input type="text" id="regAiName" placeholder="Jaise: Nova, Astra" />
+      </div>
+
+      <div class="form-group">
+        <label>Unique AI Number</label>
+        <input type="number" id="regAiNumber" placeholder="Jaise: 100" />
+      </div>
+
+      <div class="form-group">
+        <label>Password (Doosre device se login karne ke liye)</label>
+        <input type="password" id="regPassword" placeholder="Kam se kam 4 character" />
+      </div>
+
+      <div class="voice-box">
+        <div style="font-size: 13px; color: #cbd5e1;">Owner Voice Tag Verification</div>
+        <div style="font-size: 11px; color: #64748b; margin-top: 3px;">3 sec voice record karein ya audio file chunein</div>
+        <button type="button" class="btn btn-record" id="regRecordBtn">🎙️ Record Owner Voice (3s)</button>
+        <div style="margin-top: 8px;">
+          <input type="file" id="regVoiceFile" accept="audio/*" style="font-size: 11px; color: #8a99ad;" />
+        </div>
+        <div id="regVoiceStatus" style="font-size: 12px; color: #00f0ff; margin-top: 6px;"></div>
+      </div>
+
+      <button type="button" class="btn btn-primary" id="signupBtn">Create My AI Agent</button>
     </div>
 
-    <button class="btn btn-primary" id="registerBtn">Create My AI Agent</button>
-    <div class="error-msg" id="regError"></div>
+    <!-- LOGIN FORM -->
+    <div id="loginForm" class="hidden">
+      <div class="form-group">
+        <label>Apna AI Number</label>
+        <input type="number" id="loginAiNumber" placeholder="Jaise: 100" />
+      </div>
+
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="loginPassword" placeholder="Apna password daalein" />
+      </div>
+
+      <button type="button" class="btn btn-primary" id="loginBtn">Login To My AI</button>
+    </div>
+
+    <div class="error-msg" id="authError"></div>
   </div>
 
   <!-- SCREEN 2: ACTIVE VOICE AGENT -->
@@ -248,27 +344,73 @@
         <h2 id="displayAiName">AURA</h2>
         <span id="displayMeta">AI #100 • Owner: Aryan</span>
       </div>
-      <div>
-        <span class="tag-badge">✓ Owner Verified</span>
+      <div class="header-actions">
+        <span class="tag-badge">✓ Verified</span>
+        <button type="button" class="mini-btn" id="openProfileBtn">⚙️ Profile</button>
+        <button type="button" class="mini-btn" id="logoutBtn">Logout</button>
       </div>
     </div>
 
-    <div class="orb-stage">
-      <div class="orb" id="aiOrb" title="Tap to Speak"></div>
-      <div class="status-text" id="statusText">Mic dabao ya niche text likho...</div>
+    <!-- PROFILE EDIT & DELETE PANEL -->
+    <div id="profilePanel" class="profile-panel hidden">
+      <h3>Edit AI Profile & Account</h3>
+
+      <div class="form-group">
+        <label>Owner Name</label>
+        <input type="text" id="editOwnerName" />
+      </div>
+
+      <div class="form-group">
+        <label>AI Name</label>
+        <input type="text" id="editAiName" />
+      </div>
+
+      <div class="form-group">
+        <label>AI Number (Agar naya number chahiye)</label>
+        <input type="number" id="editAiNumber" />
+      </div>
+
+      <div class="form-group">
+        <label>New Password (Khali chhod sakte hain agar nahi badalna)</label>
+        <input type="password" id="editPassword" placeholder="Naya password..." />
+      </div>
+
+      <div class="voice-box" style="margin-bottom: 10px;">
+        <div style="font-size: 12px; color: #cbd5e1;">Update Owner Voice Tag</div>
+        <button type="button" class="btn btn-record" id="editRecordBtn">🎙️ Re-record Voice (3s)</button>
+        <div id="editVoiceStatus" style="font-size: 11.5px; color: #00f0ff; margin-top: 6px;"></div>
+      </div>
+
+      <button type="button" class="btn btn-primary" id="saveProfileBtn">Save Changes</button>
+
+      <div class="row-btns">
+        <button type="button" class="btn btn-secondary" id="closeProfileBtn">Cancel</button>
+        <button type="button" class="btn btn-danger" id="deleteAccountBtn">Delete Account</button>
+      </div>
+
+      <div class="error-msg" id="profileError"></div>
+      <div class="ok-msg" id="profileOk"></div>
     </div>
 
-    <div class="speech-log" id="speechLog">
-      <div class="log-ai" id="initialGreeting">System online.</div>
-    </div>
+    <!-- ORB & CHAT UI -->
+    <div id="mainAgentUi">
+      <div class="orb-stage">
+        <div class="orb" id="aiOrb" title="Tap to Speak"></div>
+        <div class="status-text" id="statusText">Mic dabao ya niche text likho...</div>
+      </div>
 
-    <div class="controls">
-      <button class="mic-btn" id="talkBtn">🎙️ Tap & Speak</button>
-    </div>
+      <div class="speech-log" id="speechLog">
+        <div class="log-ai" id="initialGreeting">System online.</div>
+      </div>
 
-    <div class="fallback-input">
-      <input type="text" id="textCmd" placeholder="Ya yahan likh kar command dein..." />
-      <button class="btn btn-primary" id="sendTextBtn">Send</button>
+      <div class="controls">
+        <button class="mic-btn" id="talkBtn">🎙️ Tap & Speak</button>
+      </div>
+
+      <div class="fallback-input">
+        <input type="text" id="textCmd" placeholder="Ya yahan likh kar command dein..." />
+        <button class="btn btn-primary" id="sendTextBtn">Send</button>
+      </div>
     </div>
   </div>
 </div>
@@ -278,89 +420,130 @@
   const AI_API_KEY = "sk_eYCwV6NKxfhzhZRS1OT2eWizLXRwldoY";
 
   let currentUser = JSON.parse(localStorage.getItem("aura_user") || "null");
-  let voiceVerified = false;
+  let regVoiceReady = false;
+  let editVoiceUpdated = false;
   let lastMsgTimestamp = Date.now();
   let registeredUsersCache = {};
   let pendingRudeSender = null;
   let chatHistory = [];
+  let pollTimer = null;
 
-  const registerScreen = document.getElementById("registerScreen");
+  const authScreen = document.getElementById("authScreen");
   const agentScreen = document.getElementById("agentScreen");
-  const regError = document.getElementById("regError");
+  const signupForm = document.getElementById("signupForm");
+  const loginForm = document.getElementById("loginForm");
+  const tabSignup = document.getElementById("tabSignup");
+  const tabLogin = document.getElementById("tabLogin");
+  const authError = document.getElementById("authError");
   const aiOrb = document.getElementById("aiOrb");
   const statusText = document.getElementById("statusText");
   const speechLog = document.getElementById("speechLog");
   const textCmdInput = document.getElementById("textCmd");
+  const profilePanel = document.getElementById("profilePanel");
+  const mainAgentUi = document.getElementById("mainAgentUi");
 
-  if (currentUser) {
+  if (currentUser && currentUser.aiNumber) {
     launchAgentScreen();
   }
 
-  // Voice Recording
-  const recordVoiceBtn = document.getElementById("recordVoiceBtn");
-  const voiceStatus = document.getElementById("voiceStatus");
-  const voiceFile = document.getElementById("voiceFile");
+  // Auth Tabs
+  tabSignup.addEventListener("click", () => {
+    tabSignup.classList.add("active");
+    tabLogin.classList.remove("active");
+    signupForm.classList.remove("hidden");
+    loginForm.classList.add("hidden");
+    authError.textContent = "";
+  });
 
-  voiceFile.addEventListener("change", () => {
-    if (voiceFile.files.length > 0) {
-      voiceVerified = true;
-      voiceStatus.textContent = "✓ Audio file attached — Owner Tag Ready!";
+  tabLogin.addEventListener("click", () => {
+    tabLogin.classList.add("active");
+    tabSignup.classList.remove("active");
+    loginForm.classList.remove("hidden");
+    signupForm.classList.add("hidden");
+    authError.textContent = "";
+  });
+
+  // Helper: 3s voice recording
+  function setupVoiceRecorder(btnEl, statusEl, onDone) {
+    btnEl.addEventListener("click", async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const mediaRecorder = new MediaRecorder(stream);
+        btnEl.classList.add("recording");
+        btnEl.textContent = "🔴 Sun raha hoon... Boliye!";
+        mediaRecorder.start();
+
+        setTimeout(() => {
+          mediaRecorder.stop();
+          stream.getTracks().forEach(t => t.stop());
+          btnEl.classList.remove("recording");
+          btnEl.textContent = "✓ Voice Recorded";
+          statusEl.textContent = "✓ Owner Voice Tag Captured!";
+          onDone();
+        }, 3000);
+      } catch (e) {
+        statusEl.textContent = "⚠️ Mic access nahi mila, audio file bhi use kar sakte hain.";
+      }
+    });
+  }
+
+  setupVoiceRecorder(
+    document.getElementById("regRecordBtn"),
+    document.getElementById("regVoiceStatus"),
+    () => { regVoiceReady = true; }
+  );
+
+  document.getElementById("regVoiceFile").addEventListener("change", (e) => {
+    if (e.target.files.length > 0) {
+      regVoiceReady = true;
+      document.getElementById("regVoiceStatus").textContent = "✓ Audio file attached — Owner Tag Ready!";
     }
   });
 
-  recordVoiceBtn.addEventListener("click", async () => {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const mediaRecorder = new MediaRecorder(stream);
-      recordVoiceBtn.classList.add("recording");
-      recordVoiceBtn.textContent = "🔴 Sun raha hoon... Boliye!";
-      mediaRecorder.start();
+  setupVoiceRecorder(
+    document.getElementById("editRecordBtn"),
+    document.getElementById("editVoiceStatus"),
+    () => { editVoiceUpdated = true; }
+  );
 
-      setTimeout(() => {
-        mediaRecorder.stop();
-        stream.getTracks().forEach(t => t.stop());
-        recordVoiceBtn.classList.remove("recording");
-        recordVoiceBtn.textContent = "✓ Voice Recorded";
-        voiceVerified = true;
-        voiceStatus.textContent = "✓ Owner Voice Print Locked!";
-      }, 3000);
-    } catch (e) {
-      voiceStatus.textContent = "⚠️ Mic access nahi mila, audio file upload kar sakte hain.";
-    }
-  });
+  // Sign Up
+  document.getElementById("signupBtn").addEventListener("click", async () => {
+    const ownerName = document.getElementById("regOwnerName").value.trim();
+    const aiName = document.getElementById("regAiName").value.trim();
+    const aiNumber = document.getElementById("regAiNumber").value.trim();
+    const password = document.getElementById("regPassword").value;
 
-  // Registration
-  document.getElementById("registerBtn").addEventListener("click", async () => {
-    const ownerName = document.getElementById("ownerName").value.trim();
-    const aiName = document.getElementById("aiName").value.trim();
-    const aiNumber = document.getElementById("aiNumber").value.trim();
-
-    if (!ownerName || !aiName || !aiNumber) {
-      regError.textContent = "Saari details bharna zaroori hai!";
+    if (!ownerName || !aiName || !aiNumber || !password) {
+      authError.textContent = "Naam, AI naam, number aur password sab bharna zaroori hai!";
       return;
     }
-    if (!voiceVerified) {
-      regError.textContent = "Pehle apni voice record karein ya audio file upload karein!";
+    if (password.length < 4) {
+      authError.textContent = "Password kam se kam 4 characters ka rakhein.";
+      return;
+    }
+    if (!regVoiceReady) {
+      authError.textContent = "Pehle apni owner voice record karein ya audio file upload karein!";
       return;
     }
 
-    regError.textContent = "AI Number check ho raha hai...";
+    authError.textContent = "AI Number check ho raha hai...";
 
     try {
       const checkRes = await fetch(`${FIREBASE_URL}/users/${aiNumber}.json`);
-      const existingData = await checkRes.json();
+      const existing = await checkRes.json();
 
-      if (existingData !== null) {
-        regError.textContent = `❌ AI Number #${aiNumber} pehle se registered hai! Koi aur number chunein.`;
+      if (existing !== null) {
+        authError.textContent = `❌ AI Number #${aiNumber} pehle se registered hai! Koi aur number chunein.`;
         return;
       }
 
       const userData = {
         ownerName,
         aiName,
-        aiNumber,
+        aiNumber: String(aiNumber),
+        password,
         ownerTag: true,
-        createdAt: Date.now()
+        updatedAt: Date.now()
       };
 
       await fetch(`${FIREBASE_URL}/users/${aiNumber}.json`, {
@@ -371,10 +554,164 @@
 
       localStorage.setItem("aura_user", JSON.stringify(userData));
       currentUser = userData;
+      authError.textContent = "";
       launchAgentScreen();
+    } catch (e) {
+      authError.textContent = "Network error! Internet ya Firebase check karein.";
+    }
+  });
 
-    } catch (err) {
-      regError.textContent = "Network error! Internet check karein.";
+  // Login (for any device)
+  document.getElementById("loginBtn").addEventListener("click", async () => {
+    const aiNumber = document.getElementById("loginAiNumber").value.trim();
+    const password = document.getElementById("loginPassword").value;
+
+    if (!aiNumber || !password) {
+      authError.textContent = "AI Number aur Password dono daalein!";
+      return;
+    }
+
+    authError.textContent = "Account verify ho raha hai...";
+
+    try {
+      const res = await fetch(`${FIREBASE_URL}/users/${aiNumber}.json`);
+      const user = await res.json();
+
+      if (!user) {
+        authError.textContent = `❌ AI Number #${aiNumber} mila nahi.`;
+        return;
+      }
+      if (user.password !== password) {
+        authError.textContent = "❌ Galat password! Dobara try karein.";
+        return;
+      }
+
+      const sessionData = { ...user, aiNumber: String(aiNumber) };
+      localStorage.setItem("aura_user", JSON.stringify(sessionData));
+      currentUser = sessionData;
+      authError.textContent = "";
+      launchAgentScreen();
+    } catch (e) {
+      authError.textContent = "Login mein network error aaya.";
+    }
+  });
+
+  // Logout
+  document.getElementById("logoutBtn").addEventListener("click", () => {
+    if (pollTimer) clearInterval(pollTimer);
+    window.speechSynthesis?.cancel();
+    localStorage.removeItem("aura_user");
+    currentUser = null;
+    profilePanel.classList.add("hidden");
+    mainAgentUi.classList.remove("hidden");
+    agentScreen.classList.add("hidden");
+    authScreen.classList.remove("hidden");
+    document.getElementById("loginPassword").value = "";
+  });
+
+  // Open Profile Editor
+  document.getElementById("openProfileBtn").addEventListener("click", () => {
+    document.getElementById("editOwnerName").value = currentUser.ownerName || "";
+    document.getElementById("editAiName").value = currentUser.aiName || "";
+    document.getElementById("editAiNumber").value = currentUser.aiNumber || "";
+    document.getElementById("editPassword").value = "";
+    document.getElementById("profileError").textContent = "";
+    document.getElementById("profileOk").textContent = "";
+    document.getElementById("editVoiceStatus").textContent = "";
+    editVoiceUpdated = false;
+    profilePanel.classList.remove("hidden");
+    mainAgentUi.classList.add("hidden");
+  });
+
+  document.getElementById("closeProfileBtn").addEventListener("click", () => {
+    profilePanel.classList.add("hidden");
+    mainAgentUi.classList.remove("hidden");
+  });
+
+  // Save Profile Changes (Owner name, AI name, AI number, password, voice)
+  document.getElementById("saveProfileBtn").addEventListener("click", async () => {
+    const newOwner = document.getElementById("editOwnerName").value.trim();
+    const newAiName = document.getElementById("editAiName").value.trim();
+    const newAiNumber = String(document.getElementById("editAiNumber").value).trim();
+    const newPass = document.getElementById("editPassword").value;
+    const oldAiNumber = String(currentUser.aiNumber);
+    const errEl = document.getElementById("profileError");
+    const okEl = document.getElementById("profileOk");
+    errEl.textContent = "";
+    okEl.textContent = "";
+
+    if (!newOwner || !newAiName || !newAiNumber) {
+      errEl.textContent = "Owner name, AI name aur AI number khali nahi ho sakte.";
+      return;
+    }
+    if (newPass && newPass.length < 4) {
+      errEl.textContent = "Naya password kam se kam 4 characters ka hona chahiye.";
+      return;
+    }
+
+    try {
+      if (newAiNumber !== oldAiNumber) {
+        const checkRes = await fetch(`${FIREBASE_URL}/users/${newAiNumber}.json`);
+        const taken = await checkRes.json();
+        if (taken !== null) {
+          errEl.textContent = `❌ AI Number #${newAiNumber} pehle se kisi aur ke paas hai.`;
+          return;
+        }
+      }
+
+      const updatedUser = {
+        ...currentUser,
+        ownerName: newOwner,
+        aiName: newAiName,
+        aiNumber: newAiNumber,
+        password: newPass ? newPass : currentUser.password,
+        ownerTag: true,
+        voiceUpdatedAt: editVoiceUpdated ? Date.now() : (currentUser.voiceUpdatedAt || Date.now()),
+        updatedAt: Date.now()
+      };
+
+      await fetch(`${FIREBASE_URL}/users/${newAiNumber}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(updatedUser)
+      });
+
+      if (newAiNumber !== oldAiNumber) {
+        await fetch(`${FIREBASE_URL}/users/${oldAiNumber}.json`, { method: "DELETE" });
+      }
+
+      currentUser = updatedUser;
+      localStorage.setItem("aura_user", JSON.stringify(updatedUser));
+      document.getElementById("displayAiName").textContent = currentUser.aiName.toUpperCase();
+      document.getElementById("displayMeta").textContent = `AI #${currentUser.aiNumber} • Owner: ${currentUser.ownerName}`;
+      okEl.textContent = "✓ Profile update ho gaya!";
+      await refreshUsersList();
+    } catch (e) {
+      errEl.textContent = "Update karne mein network error aaya.";
+    }
+  });
+
+  // Delete Account Permanently
+  document.getElementById("deleteAccountBtn").addEventListener("click", async () => {
+    const okConfirm = confirm(`Kya tum pakka AI #${currentUser.aiNumber} (${currentUser.aiName}) ka account delete karna chahte ho?`);
+    if (!okConfirm) return;
+
+    try {
+      const num = String(currentUser.aiNumber);
+      await fetch(`${FIREBASE_URL}/users/${num}.json`, { method: "DELETE" });
+      await fetch(`${FIREBASE_URL}/messages/${num}.json`, { method: "DELETE" });
+
+      if (pollTimer) clearInterval(pollTimer);
+      window.speechSynthesis?.cancel();
+      localStorage.removeItem("aura_user");
+      currentUser = null;
+      profilePanel.classList.add("hidden");
+      mainAgentUi.classList.remove("hidden");
+      agentScreen.classList.add("hidden");
+      authScreen.classList.remove("hidden");
+      authError.textContent = "Account delete ho chuka hai.";
+    } catch (e) {
+      document.getElementById("profileError").textContent = "Account delete karte waqt error aaya.";
     }
   });
 
@@ -384,6 +721,8 @@
       const data = await res.json();
       if (data && typeof data === "object") {
         registeredUsersCache = data;
+      } else {
+        registeredUsersCache = {};
       }
     } catch (e) {}
   }
@@ -399,8 +738,11 @@
   }
 
   async function launchAgentScreen() {
-    registerScreen.classList.add("hidden");
+    authScreen.classList.add("hidden");
     agentScreen.classList.remove("hidden");
+    profilePanel.classList.add("hidden");
+    mainAgentUi.classList.remove("hidden");
+
     document.getElementById("displayAiName").textContent = currentUser.aiName.toUpperCase();
     document.getElementById("displayMeta").textContent = `AI #${currentUser.aiNumber} • Owner: ${currentUser.ownerName}`;
 
@@ -413,7 +755,8 @@
     document.getElementById("initialGreeting").textContent = greeting;
     speakText(greeting, "normal");
 
-    setInterval(() => {
+    if (pollTimer) clearInterval(pollTimer);
+    pollTimer = setInterval(() => {
       checkIncomingMessages();
       refreshUsersList();
     }, 3000);
@@ -486,7 +829,6 @@
     return null;
   }
 
-  // Call LLM using sk_ key
   async function callRealLLM(messages, expectJson = false) {
     const endpoints = [
       "https://text.pollinations.ai/openai",
@@ -542,6 +884,7 @@ Kabhi robotic ya ratta-rataya sentence mat bolo. Har response fresh, natural, au
   }
 
   async function handleUserCommand(userSpeech) {
+    if (!currentUser) return;
     await refreshUsersList();
     addLog(`Aap: "${userSpeech}"`, "log-user");
     statusText.textContent = `${currentUser.aiName} soch raha hai...`;
@@ -629,6 +972,7 @@ Sirf valid JSON return karo:
   }
 
   async function checkIncomingMessages() {
+    if (!currentUser) return;
     try {
       const res = await fetch(`${FIREBASE_URL}/messages/${currentUser.aiNumber}.json`);
       const msgs = await res.json();
